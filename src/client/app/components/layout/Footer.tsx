@@ -1,32 +1,27 @@
-import React from "react";
+import { GET_CATEGORIES } from "@/app/gql/Product";
+import { useQuery } from "@apollo/client";
 import {
   Facebook,
-  Twitter,
   Instagram,
-  Youtube,
-  Mail,
   MapPin,
+  Music2,
   Phone,
-  Send,
-  Users,
-  Shield,
   Truck,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useQuery } from "@apollo/client";
-import { GET_CATEGORIES } from "@/app/gql/Product";
 
 const FooterLogo = () => (
-  <svg viewBox="0 0 120 40" className="h-10">
+  <svg viewBox="0 0 70 40" className="h-10">
     <text
       x="0"
-      y="28"
+      y="26"
       fontFamily="Arial"
       fontSize="24"
       fontWeight="bold"
       fill="currentColor"
     >
-      SS-Commerce
+      Vaam
     </text>
   </svg>
 );
@@ -62,11 +57,11 @@ const Footer = () => {
               </span>
             </div>
 
-            <p className="text-gray-400 mt-6 text-sm leading-relaxed">
+            {/* <p className="text-gray-400 mt-6 text-sm leading-relaxed">
               Discover high-quality products at SS-Commerce. Shop with
               confidence and enjoy premium selections tailored just for you.
               Fast shipping, secure payments, and exceptional customer service.
-            </p>
+            </p> */}
 
             <div className="mt-8 flex flex-col space-y-4">
               <div className="flex items-start">
@@ -74,24 +69,22 @@ const Footer = () => {
                   size={18}
                   className="text-indigo-400 mr-3 mt-0.5 flex-shrink-0"
                 />
-                <p className="text-sm text-gray-400">
-                  123 Commerce Street, Shopping District, 10001
-                </p>
+                <p className="text-sm text-gray-400">Phnom Penh, Cambodia</p>
               </div>
               <div className="flex items-center">
                 <Phone
                   size={18}
                   className="text-indigo-400 mr-3 flex-shrink-0"
                 />
-                <p className="text-sm text-gray-400">+1 (555) 123-4567</p>
+                <p className="text-sm text-gray-400">+855 (77) 360-826</p>
               </div>
-              <div className="flex items-center">
+              {/* <div className="flex items-center">
                 <Mail
                   size={18}
                   className="text-indigo-400 mr-3 flex-shrink-0"
                 />
-                <p className="text-sm text-gray-400">support@ss-commerce.com</p>
-              </div>
+                <p className="text-sm text-gray-400">vengtear555@gmail.com</p>
+              </div> */}
             </div>
 
             {/* Trust indicators */}
@@ -100,12 +93,12 @@ const Footer = () => {
                 <Truck className="h-6 w-6 text-indigo-400 mx-auto mb-2" />
                 <p className="text-xs text-gray-400">Fast Shipping</p>
               </div>
-              <div className="text-center">
+              {/* <div className="text-center">
                 <Shield className="h-6 w-6 text-indigo-400 mx-auto mb-2" />
                 <p className="text-xs text-gray-400">Secure Payment</p>
-              </div>
+              </div> */}
               <div className="text-center">
-                <Users className="h-6 w-6 text-indigo-400 mx-auto mb-2" />
+                <Users className="h-6 w-6 text-indigo-400 mx-auto mb-2.5" />
                 <p className="text-xs text-gray-400">24/7 Support</p>
               </div>
             </div>
@@ -149,7 +142,7 @@ const Footer = () => {
               {/* Company */}
               <div>
                 <h3 className="font-semibold text-lg text-white mb-6 relative inline-block">
-                  Company
+                  Vaam
                   <span className="absolute -bottom-2 left-0 h-0.5 w-8 bg-indigo-500"></span>
                 </h3>
                 <ul className="space-y-3">
@@ -171,7 +164,7 @@ const Footer = () => {
                       Contact Us
                     </Link>
                   </li>
-                  <li>
+                  {/* <li>
                     <Link
                       href="/careers"
                       className="text-gray-400 hover:text-white text-sm flex items-center group transition-all duration-200"
@@ -197,7 +190,7 @@ const Footer = () => {
                       <span className="h-1 w-0 bg-indigo-500 rounded-full mr-0 group-hover:w-2 group-hover:mr-2 transition-all duration-200"></span>
                       Press
                     </Link>
-                  </li>
+                  </li> */}
                 </ul>
               </div>
 
@@ -217,7 +210,7 @@ const Footer = () => {
                       Help Center
                     </Link>
                   </li>
-                  <li>
+                  {/* <li>
                     <Link
                       href="/shipping"
                       className="text-gray-400 hover:text-white text-sm flex items-center group transition-all duration-200"
@@ -252,7 +245,7 @@ const Footer = () => {
                       <span className="h-1 w-0 bg-indigo-500 rounded-full mr-0 group-hover:w-2 group-hover:mr-2 transition-all duration-200"></span>
                       Size Guide
                     </Link>
-                  </li>
+                  </li> */}
                 </ul>
               </div>
             </div>
@@ -260,15 +253,15 @@ const Footer = () => {
 
           {/* Newsletter */}
           <div className="col-span-1 lg:col-span-1">
-            <h3 className="font-semibold text-lg text-white mb-6 relative inline-block">
+            {/* <h3 className="font-semibold text-lg text-white mb-6 relative inline-block">
               Stay Updated
               <span className="absolute -bottom-2 left-0 h-0.5 w-8 bg-indigo-500"></span>
             </h3>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
               Subscribe to get exclusive offers, new product updates, and
               special discounts.
-            </p>
-            <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+            </p> */}
+            {/* <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
               <div className="relative">
                 <input
                   type="email"
@@ -285,9 +278,9 @@ const Footer = () => {
               <p className="text-gray-500 text-xs">
                 By subscribing, you agree to our Privacy Policy.
               </p>
-            </form>
+            </form> */}
 
-            <div className="mt-8">
+            <div>
               <h4 className="text-sm font-medium text-gray-300 mb-4">
                 Follow Us
               </h4>
@@ -297,26 +290,26 @@ const Footer = () => {
                     icon: <Facebook size={18} />,
                     name: "Facebook",
                     bg: "bg-blue-600",
-                    href: "https://facebook.com/ss-commerce",
+                    href: "https://facebook.com",
                   },
                   {
-                    icon: <Twitter size={18} />,
-                    name: "Twitter",
-                    bg: "bg-sky-500",
-                    href: "https://twitter.com/ss-commerce",
+                    icon: <Music2 size={18} />,
+                    name: "TikTok",
+                    bg: "bg-black-500",
+                    href: "https://twitter.com",
                   },
                   {
                     icon: <Instagram size={18} />,
                     name: "Instagram",
                     bg: "bg-pink-600",
-                    href: "https://instagram.com/ss-commerce",
+                    href: "https://instagram.com",
                   },
-                  {
-                    icon: <Youtube size={18} />,
-                    name: "YouTube",
-                    bg: "bg-red-600",
-                    href: "https://youtube.com/ss-commerce",
-                  },
+                  // {
+                  //   icon: <Youtube size={18} />,
+                  //   name: "YouTube",
+                  //   bg: "bg-red-600",
+                  //   href: "https://youtube.com/ss-commerce",
+                  // },
                 ].map((social, idx) => (
                   <a
                     key={idx}
@@ -336,7 +329,7 @@ const Footer = () => {
 
         {/* Payment methods and copyright */}
         <div className="pt-8 flex flex-col md:flex-row justify-between items-center">
-          <div className="flex items-center space-x-6 mb-6 md:mb-0">
+          {/* <div className="flex items-center space-x-6 mb-6 md:mb-0">
             {[
               "Visa",
               "Mastercard",
@@ -349,11 +342,11 @@ const Footer = () => {
                 {method}
               </div>
             ))}
-          </div>
+          </div> */}
 
           <div className="flex flex-col md:flex-row text-center md:text-left items-center space-y-2 md:space-y-0 md:space-x-8 text-sm">
             <p className="text-gray-400">
-              © {currentYear} SS-Commerce. All rights reserved.
+              © {currentYear} Vaam watches. All rights reserved.
             </p>
             <div className="flex space-x-4 text-gray-500">
               {[

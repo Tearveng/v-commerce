@@ -1,11 +1,11 @@
-import { Request, Response } from "express";
+import AppError from "@/shared/errors/AppError";
 import asyncHandler from "@/shared/utils/asyncHandler";
 import sendResponse from "@/shared/utils/sendResponse";
-import { ProductService } from "./product.service";
 import slugify from "@/shared/utils/slugify";
-import { makeLogsService } from "../logs/logs.factory";
 import { uploadToCloudinary } from "@/shared/utils/uploadToCloudinary";
-import AppError from "@/shared/errors/AppError";
+import { Request, Response } from "express";
+import { makeLogsService } from "../logs/logs.factory";
+import { ProductService } from "./product.service";
 
 export class ProductController {
   private logsService = makeLogsService();
@@ -87,7 +87,7 @@ export class ProductController {
       let imageResults: { url: string; public_id: string }[] = [];
       if (files.length > 0) {
         try {
-          imageResults = await uploadToCloudinary(files);
+          imageResults = await uploadToCloudinary(files, `products/${slugify(name)}`);
           if (imageResults.length === 0) {
             throw new AppError(400, "Failed to upload images to Cloudinary");
           }
@@ -163,32 +163,20 @@ export class ProductController {
         isFeatured,
         isTrending,
         isBestSeller,
+        variants: rawVariants,
       } = req.body;
 
-      console.log("req.body:", req.body, "req.files:", req.files);
-
-      // Parse variants from req.body
-      let parsedVariants: any[] = [];
-      for (const key in req.body) {
-        if (key.startsWith("variants[")) {
-          const match = key.match(/^variants\[(\d+)\]\[(\w+)\]$/);
-          if (match) {
-            const index = parseInt(match[1]);
-            const field = match[2];
-            if (!parsedVariants[index]) {
-              parsedVariants[index] = {};
-            }
-            parsedVariants[index][field] = req.body[key];
-          }
-        }
+      // Validate variants
+      const variants = rawVariants || [];
+      if (!Array.isArray(variants) || variants.length === 0) {
+        throw new AppError(400, "At least one variant is required");
       }
-      parsedVariants = parsedVariants.filter(Boolean);
 
       // Process files for each variant
       const files = (req.files as Express.Multer.File[]) || [];
-      const processedVariants = parsedVariants.length
+      const processedVariants = variants.length
         ? await Promise.all(
-            parsedVariants.map(async (variant: any, index: number) => {
+            variants.map(async (variant: any, index: number) => {
               // Try to get files from imageIndexes or variants[${index}][images][${fileIndex}]
               let variantFiles: Express.Multer.File[] = [];
               let imageIndexes: number[] = [];
@@ -212,11 +200,10 @@ export class ProductController {
                   f.fieldname.startsWith(`variants[${index}][images][`)
                 );
               }
-
               // Upload files to Cloudinary
               let imageUrls: string[] = [];
               if (variantFiles.length > 0) {
-                const uploadedImages = await uploadToCloudinary(variantFiles);
+                const uploadedImages = await uploadToCloudinary(variantFiles, `products/${slugify(name)}`);;
                 imageUrls = uploadedImages
                   .map((img) => img.url)
                   .filter(Boolean);
@@ -250,11 +237,15 @@ export class ProductController {
                 ...bodyImages.filter((img: string) => img),
               ];
 
+              let price = parseFloat(variant.price)
+              let stock = parseInt(variant.stock);
+              let lowStockThreshold = parseInt(variant.lowStockThreshold)
+
               // Validate other fields
               if (
                 !variant.sku ||
-                typeof variant.price !== "number" ||
-                typeof variant.stock !== "number"
+                typeof price !== "number" ||
+                typeof stock !== "number"
               ) {
                 throw new AppError(
                   400,
@@ -309,6 +300,9 @@ export class ProductController {
 
               return {
                 ...variant,
+                price,
+                stock,
+                lowStockThreshold,
                 images: imageUrls,
                 attributes: parsedAttributes,
               };
@@ -330,6 +324,8 @@ export class ProductController {
             .sort()
             .join("|")
         );
+        console.log("new Set(comboKeys).size", new Set(comboKeys).size);
+        console.log("comboKeys.length", comboKeys.length)
         if (new Set(comboKeys).size !== comboKeys.length) {
           throw new AppError(400, "Duplicate attribute combinations detected");
         }
@@ -347,6 +343,8 @@ export class ProductController {
         ...(categoryId && { categoryId }),
         ...(processedVariants && { variants: processedVariants }),
       };
+
+      console.log("updatedData", updatedData)
 
       const product = await this.productService.updateProduct(
         productId,

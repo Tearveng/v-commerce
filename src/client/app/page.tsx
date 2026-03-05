@@ -1,10 +1,10 @@
 "use client";
-import dynamic from "next/dynamic";
 import { useQuery } from "@apollo/client";
-import { GET_PRODUCTS_SUMMARY } from "./gql/Product";
+import dynamic from "next/dynamic";
 import { useMemo } from "react";
-import groupProductsByFlag from "./utils/groupProductsByFlag";
 import SkeletonLoader from "./components/feedback/SkeletonLoader";
+import { GET_PRODUCTS_SUMMARY } from "./gql/Product";
+import groupProductsByFlag from "./utils/groupProductsByFlag";
 
 const HeroSection = dynamic(() => import("./(public)/(home)/HeroSection"), {
   ssr: false,
@@ -14,7 +14,7 @@ const CategoryBar = dynamic(() => import("./(public)/(home)/CategoryBar"), {
 });
 const ProductSection = dynamic(
   () => import("./(public)/product/ProductSection"),
-  { ssr: false }
+  { ssr: false },
 );
 const MainLayout = dynamic(() => import("./components/templates/MainLayout"), {
   ssr: false,

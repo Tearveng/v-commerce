@@ -1,15 +1,16 @@
 "use client";
-import { useState } from "react";
+import { withAuth } from "@/app/components/HOC/WithAuth";
+import Table from "@/app/components/layout/Table";
+import useToast from "@/app/hooks/ui/useToast";
 import {
   useGetAllVariantsQuery,
   useRestockVariantMutation,
 } from "@/app/store/apis/VariantApi";
-import Table from "@/app/components/layout/Table";
 import { History, Plus } from "lucide-react";
-import useToast from "@/app/hooks/ui/useToast";
-import RestockModal from "./RestockModal";
+import { useState } from "react";
 import RestockHistoryModal from "./RestockHistoryModal";
-import { withAuth } from "@/app/components/HOC/WithAuth";
+import RestockModal from "./RestockModal";
+import { PermissionGuard } from "@/app/components/auth";
 
 interface Variant {
   id: string;
@@ -43,7 +44,7 @@ const InventoryDashboard = () => {
 
   const handleRestock = async (
     variantId: string,
-    data: { quantity: number; notes?: string }
+    data: { quantity: number; notes?: string },
   ) => {
     try {
       await restockVariant({ id: variantId, data }).unwrap();
@@ -164,47 +165,49 @@ const InventoryDashboard = () => {
   ];
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-4">
-        <div>
-          <h1 className="text-xl font-semibold">Inventory Dashboard</h1>
-          <p className="text-sm text-gray-500">
-            Manage variant stock and restock history
-          </p>
+    <PermissionGuard allowedRoles={["ADMIN", "SUPERADMIN"]}>
+      <div className="p-6">
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <h1 className="text-xl font-semibold">Inventory Dashboard</h1>
+            <p className="text-sm text-gray-500">
+              Manage variant stock and restock history
+            </p>
+          </div>
         </div>
+
+        <Table
+          data={variants}
+          columns={columns}
+          isLoading={isLoading}
+          emptyMessage="No variants available"
+          totalPages={data?.totalPages}
+          totalResults={data?.totalResults}
+          resultsPerPage={data?.resultsPerPage}
+          currentPage={data?.currentPage}
+        />
+
+        <RestockModal
+          isOpen={isRestockModalOpen}
+          onClose={() => {
+            setIsRestockModalOpen(false);
+            setSelectedVariant(null);
+          }}
+          onSubmit={handleRestock}
+          variant={selectedVariant}
+          isLoading={isRestocking}
+        />
+
+        <RestockHistoryModal
+          isOpen={isHistoryModalOpen}
+          onClose={() => {
+            setIsHistoryModalOpen(false);
+            setSelectedVariant(null);
+          }}
+          variantId={selectedVariant?.id}
+        />
       </div>
-
-      <Table
-        data={variants}
-        columns={columns}
-        isLoading={isLoading}
-        emptyMessage="No variants available"
-        totalPages={data?.totalPages}
-        totalResults={data?.totalResults}
-        resultsPerPage={data?.resultsPerPage}
-        currentPage={data?.currentPage}
-      />
-
-      <RestockModal
-        isOpen={isRestockModalOpen}
-        onClose={() => {
-          setIsRestockModalOpen(false);
-          setSelectedVariant(null);
-        }}
-        onSubmit={handleRestock}
-        variant={selectedVariant}
-        isLoading={isRestocking}
-      />
-
-      <RestockHistoryModal
-        isOpen={isHistoryModalOpen}
-        onClose={() => {
-          setIsHistoryModalOpen(false);
-          setSelectedVariant(null);
-        }}
-        variantId={selectedVariant?.id}
-      />
-    </div>
+    </PermissionGuard>
   );
 };
 

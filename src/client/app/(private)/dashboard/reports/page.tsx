@@ -1,8 +1,9 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { useLazyGenerateReportQuery } from "@/app/store/apis/ReportsApi";
-import Dropdown from "@/app/components/molecules/Dropdown";
+import { PermissionGuard } from "@/app/components/auth";
 import { withAuth } from "@/app/components/HOC/WithAuth";
+import Dropdown from "@/app/components/molecules/Dropdown";
+import { useLazyGenerateReportQuery } from "@/app/store/apis/ReportsApi";
+import React, { useEffect, useState } from "react";
 
 interface DropdownOption {
   label: string;
@@ -71,7 +72,7 @@ const ReportsDashboard: React.FC = () => {
     if (timePeriod === "custom") {
       if (!startDate || !endDate) {
         setErrorMessage(
-          "Please provide both start and end dates for custom range."
+          "Please provide both start and end dates for custom range.",
         );
         return;
       }
@@ -93,7 +94,7 @@ const ReportsDashboard: React.FC = () => {
       setSuccessMessage("Report generated successfully!");
     } catch (err: any) {
       setErrorMessage(
-        err?.data?.message || "Failed to generate report. Please try again."
+        err?.data?.message || "Failed to generate report. Please try again.",
       );
     }
   };
@@ -114,133 +115,135 @@ const ReportsDashboard: React.FC = () => {
   }, [timePeriod]);
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">
-          Reports Dashboard
-        </h1>
+    <PermissionGuard allowedRoles={["ADMIN", "SUPERADMIN"]}>
+      <div className="min-h-screen bg-gray-100 p-6">
+        <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
+          <h1 className="text-3xl font-bold text-gray-800 mb-6">
+            Reports Dashboard
+          </h1>
 
-        <form onSubmit={handleGenerateReport} className="space-y-6">
-          {/* Report Type */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Report Type
-            </label>
-            <Dropdown
-              label="Select Report Type"
-              options={reportTypeOptions}
-              value={reportType}
-              onChange={setReportType}
-              className="w-full"
-            />
-          </div>
-
-          {/* Format */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Format
-            </label>
-            <Dropdown
-              label="Select Format"
-              options={formatOptions}
-              value={format}
-              onChange={setFormat}
-              className="w-full"
-            />
-          </div>
-
-          {/* Time Period */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Time Period
-            </label>
-            <Dropdown
-              label="Select Time Period"
-              options={timePeriodOptions}
-              value={timePeriod}
-              onChange={setTimePeriod}
-              className="w-full"
-            />
-          </div>
-
-          {/* Year (optional, disabled for allTime) */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Year (Optional)
-            </label>
-            <Dropdown
-              label="Select Year"
-              options={yearOptions}
-              value={year}
-              onChange={setYear}
-              className="w-full"
-              disabled={timePeriod === "allTime"}
-            />
-          </div>
-
-          {/* Custom Date Range (visible only for custom) */}
-          {timePeriod === "custom" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="startDate"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  id="startDate"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  // max={endDate || format(new Date(), "yyyy-MM-dd")}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  required={timePeriod === "custom"}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="endDate"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  id="endDate"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  min={startDate}
-                  // max={format(new Date(), "yyyy-MM-dd")}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                  required={timePeriod === "custom"}
-                />
-              </div>
+          <form onSubmit={handleGenerateReport} className="space-y-6">
+            {/* Report Type */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Report Type
+              </label>
+              <Dropdown
+                label="Select Report Type"
+                options={reportTypeOptions}
+                value={reportType}
+                onChange={setReportType}
+                className="w-full"
+              />
             </div>
-          )}
 
-          {/* Error/Success Messages */}
-          {errorMessage && (
-            <div className="text-red-600 text-sm">{errorMessage}</div>
-          )}
-          {successMessage && (
-            <div className="text-green-600 text-sm">{successMessage}</div>
-          )}
+            {/* Format */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Format
+              </label>
+              <Dropdown
+                label="Select Format"
+                options={formatOptions}
+                value={format}
+                onChange={setFormat}
+                className="w-full"
+              />
+            </div>
 
-          {/* Submit Button */}
-          <div>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 
+            {/* Time Period */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Time Period
+              </label>
+              <Dropdown
+                label="Select Time Period"
+                options={timePeriodOptions}
+                value={timePeriod}
+                onChange={setTimePeriod}
+                className="w-full"
+              />
+            </div>
+
+            {/* Year (optional, disabled for allTime) */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Year (Optional)
+              </label>
+              <Dropdown
+                label="Select Year"
+                options={yearOptions}
+                value={year}
+                onChange={setYear}
+                className="w-full"
+                disabled={timePeriod === "allTime"}
+              />
+            </div>
+
+            {/* Custom Date Range (visible only for custom) */}
+            {timePeriod === "custom" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="startDate"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    id="startDate"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    // max={endDate || format(new Date(), "yyyy-MM-dd")}
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                    required={timePeriod === "custom"}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="endDate"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    id="endDate"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    min={startDate}
+                    // max={format(new Date(), "yyyy-MM-dd")}
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                    required={timePeriod === "custom"}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Error/Success Messages */}
+            {errorMessage && (
+              <div className="text-red-600 text-sm">{errorMessage}</div>
+            )}
+            {successMessage && (
+              <div className="text-green-600 text-sm">{successMessage}</div>
+            )}
+
+            {/* Submit Button */}
+            <div>
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 
               focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-50"
-            >
-              {isLoading ? "Generating..." : "Generate Report"}
-            </button>
-          </div>
-        </form>
+              >
+                {isLoading ? "Generating..." : "Generate Report"}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </PermissionGuard>
   );
 };
 

@@ -1,8 +1,8 @@
 "use client";
-import { Controller, useFieldArray, UseFormReturn } from "react-hook-form";
-import { Trash2, Plus } from "lucide-react";
 import Dropdown from "@/app/components/molecules/Dropdown";
 import ImageUploader from "@/app/components/molecules/ImageUploader";
+import { Plus, Trash2 } from "lucide-react";
+import { Controller, useFieldArray, UseFormReturn } from "react-hook-form";
 import { ProductFormData } from "./product.types";
 
 interface VariantFormProps {
@@ -227,6 +227,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
 
             <div className="md:col-span-2">
               <ImageUploader
+                field={field}
                 control={control}
                 errors={errors}
                 setValue={setValue}
@@ -269,7 +270,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
                         field.onChange(value);
                         form.setValue(
                           `variants.${index}.attributes[${attrIndex}].attributeId`,
-                          attr.id
+                          attr.id,
                         );
                       }}
                       label={`Select ${attr.name}`}

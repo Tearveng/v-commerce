@@ -1,19 +1,20 @@
 "use client";
-import React, { useState } from "react";
+import { withAuth } from "@/app/components/HOC/WithAuth";
+import { PermissionGuard } from "@/app/components/auth";
+import Table from "@/app/components/layout/Table";
+import ConfirmModal from "@/app/components/organisms/ConfirmModal";
+import Modal from "@/app/components/organisms/Modal";
+import useToast from "@/app/hooks/ui/useToast";
 import {
-  useGetAllCategoriesQuery,
   useCreateCategoryMutation,
   useDeleteCategoryMutation,
+  useGetAllCategoriesQuery,
 } from "@/app/store/apis/CategoryApi";
-import Table from "@/app/components/layout/Table";
 import { motion } from "framer-motion";
-import { Tag, Trash2, Plus } from "lucide-react";
+import { Plus, Tag, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import Modal from "@/app/components/organisms/Modal";
-import ConfirmModal from "@/app/components/organisms/ConfirmModal";
 import CategoryForm, { CategoryFormData } from "./CategoryForm";
-import useToast from "@/app/hooks/ui/useToast";
-import { withAuth } from "@/app/components/HOC/WithAuth";
 
 const CategoriesDashboard = () => {
   const { showToast } = useToast();
@@ -117,81 +118,86 @@ const CategoriesDashboard = () => {
   };
 
   return (
-    <div className="max-w-7xl min-w-full px-4 py-8">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex items-center justify-between mb-8"
-      >
-        <div className="flex items-center space-x-3">
-          <Tag size={24} className="text-indigo-500" />
-          <h1 className="text-2xl font-bold text-gray-800">
-            Categories Dashboard
-          </h1>
-        </div>
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600 transition-colors duration-300 flex items-center space-x-2"
+    <PermissionGuard allowedRoles={["ADMIN", "SUPERADMIN"]}>
+      <div className="max-w-7xl min-w-full px-4 py-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex items-center justify-between mb-8"
         >
-          <Plus size={18} />
-          <span>Add Category</span>
-        </button>
-      </motion.div>
+          <div className="flex items-center space-x-3">
+            <Tag size={24} className="text-indigo-500" />
+            <h1 className="text-2xl font-bold text-gray-800">
+              Categories Dashboard
+            </h1>
+          </div>
+          <button
+            onClick={() => setIsCreateModalOpen(true)}
+            className="bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600 transition-colors duration-300 flex items-center space-x-2"
+          >
+            <Plus size={18} />
+            <span>Add Category</span>
+          </button>
+        </motion.div>
 
-      {/* Content */}
-      {isLoading ? (
-        <div className="text-center py-12">
-          <Tag size={48} className="mx-auto text-gray-400 mb-4 animate-pulse" />
-          <p className="text-lg text-gray-600">Loading categories...</p>
-        </div>
-      ) : error ? (
-        <div className="text-center py-12">
-          <p className="text-lg text-red-500">
-            Error loading categories:{" "}
-            {(error as any)?.message || "Unknown error"}
-          </p>
-        </div>
-      ) : categories.length === 0 ? (
-        <div className="text-center py-12">
-          <Tag size={48} className="mx-auto text-gray-400 mb-4" />
-          <p className="text-lg text-gray-600">No categories available</p>
-        </div>
-      ) : (
-        <Table
-          data={categories}
-          columns={columns}
-          isLoading={isLoading}
-          className="bg-white rounded-xl shadow-md border border-gray-100"
+        {/* Content */}
+        {isLoading ? (
+          <div className="text-center py-12">
+            <Tag
+              size={48}
+              className="mx-auto text-gray-400 mb-4 animate-pulse"
+            />
+            <p className="text-lg text-gray-600">Loading categories...</p>
+          </div>
+        ) : error ? (
+          <div className="text-center py-12">
+            <p className="text-lg text-red-500">
+              Error loading categories:{" "}
+              {(error as any)?.message || "Unknown error"}
+            </p>
+          </div>
+        ) : categories.length === 0 ? (
+          <div className="text-center py-12">
+            <Tag size={48} className="mx-auto text-gray-400 mb-4" />
+            <p className="text-lg text-gray-600">No categories available</p>
+          </div>
+        ) : (
+          <Table
+            data={categories}
+            columns={columns}
+            isLoading={isLoading}
+            className="bg-white rounded-xl shadow-md border border-gray-100"
+          />
+        )}
+
+        {/* Create Category Modal */}
+        <Modal
+          open={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+        >
+          <h2 className="text-xl font-bold text-gray-800 mb-6">
+            Create Category
+          </h2>
+          <CategoryForm
+            form={form}
+            onSubmit={onSubmit}
+            isLoading={isCreating}
+            submitLabel="Create"
+          />
+        </Modal>
+
+        <ConfirmModal
+          isOpen={isConfirmModalOpen}
+          message="Are you sure you want to delete this category? This action cannot be undone."
+          onConfirm={handleDelete}
+          onCancel={() => setIsConfirmModalOpen(false)}
+          title="Delete Category"
+          type="danger"
         />
-      )}
-
-      {/* Create Category Modal */}
-      <Modal
-        open={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-      >
-        <h2 className="text-xl font-bold text-gray-800 mb-6">
-          Create Category
-        </h2>
-        <CategoryForm
-          form={form}
-          onSubmit={onSubmit}
-          isLoading={isCreating}
-          submitLabel="Create"
-        />
-      </Modal>
-
-      <ConfirmModal
-        isOpen={isConfirmModalOpen}
-        message="Are you sure you want to delete this category? This action cannot be undone."
-        onConfirm={handleDelete}
-        onCancel={() => setIsConfirmModalOpen(false)}
-        title="Delete Category"
-        type="danger"
-      />
-    </div>
+      </div>
+    </PermissionGuard>
   );
 };
 

@@ -1,13 +1,13 @@
+import { cookieOptions } from "@/shared/constants";
+import AppError from "@/shared/errors/AppError";
+import asyncHandler from "@/shared/utils/asyncHandler";
+import { tokenUtils } from "@/shared/utils/authUtils";
+import sendResponse from "@/shared/utils/sendResponse";
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { cookieOptions } from "@/shared/constants";
-import asyncHandler from "@/shared/utils/asyncHandler";
-import sendResponse from "@/shared/utils/sendResponse";
-import { AuthService } from "./auth.service";
-import { tokenUtils } from "@/shared/utils/authUtils";
-import AppError from "@/shared/errors/AppError";
 import { CartService } from "../cart/cart.service";
 import { makeLogsService } from "../logs/logs.factory";
+import { AuthService } from "./auth.service";
 
 const { ...clearCookieOptions } = cookieOptions;
 
@@ -175,6 +175,7 @@ export class AuthController {
         await this.authService.refreshToken(oldRefreshToken);
 
       res.cookie("refreshToken", newRefreshToken, cookieOptions);
+      res.cookie("accessToken", newAccessToken, cookieOptions);
 
       sendResponse(res, 200, {
         message: "Token refreshed successfully",

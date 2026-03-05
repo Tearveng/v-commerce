@@ -1,16 +1,19 @@
 "use client";
 
+import { ProductFormData } from "@/app/(private)/dashboard/products/product.types";
 import { Trash2, Upload } from "lucide-react";
 import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
 import {
-  Controller,
   Control,
+  Controller,
+  FieldArrayWithId,
   FieldErrors,
   UseFormSetValue,
 } from "react-hook-form";
-import { useEffect, useState, useCallback } from "react";
 
 interface ImageUploaderProps {
+  field: FieldArrayWithId<ProductFormData, "variants", "id">;
   control: Control<any>;
   errors: FieldErrors<any>;
   setValue: UseFormSetValue<any>;
@@ -26,6 +29,7 @@ interface ImagePreview {
 }
 
 const ImageUploader = ({
+  field,
   control,
   errors,
   setValue,
@@ -35,6 +39,27 @@ const ImageUploader = ({
   disabled = false,
 }: ImageUploaderProps) => {
   const [previews, setPreviews] = useState<ImagePreview[]>([]);
+  const [existingImages, setExistingImages] = useState<ImagePreview[]>([]);
+
+  // Load existing product images as previews when component mounts
+  useEffect(() => {
+    // Create previews for existing images (from server)
+    const existingPreviews = existingImages.map((img) => ({
+      url: img.url, // This is a real URL, not a blob
+      file: null,
+    }));
+
+    setPreviews(existingPreviews as any);
+  }, [existingImages]);
+
+  console.log("field", field);
+
+  // When product data changes (e.g., different product selected)
+  useEffect(() => {
+    setExistingImages(
+      field.images.map((img) => ({ url: img, file: null })) || [],
+    );
+  }, [field.productId]); // Re-run when product ID changes
 
   // Cleanup blob URLs on unmount
   useEffect(() => {
@@ -57,7 +82,7 @@ const ImageUploader = ({
 
       if (filesToAdd.length < files.length) {
         alert(
-          `Only ${remainingSlots} more files can be added. Maximum ${maxFiles} files allowed.`
+          `Only ${remainingSlots} more files can be added. Maximum ${maxFiles} files allowed.`,
         );
       }
 
@@ -71,7 +96,7 @@ const ImageUploader = ({
         "handleFileUpload files:",
         files,
         "updatedFiles:",
-        updatedFiles
+        updatedFiles,
       );
       const updatedPreviews = [...previews, ...newPreviews];
 
@@ -81,7 +106,7 @@ const ImageUploader = ({
       // Clear the input
       e.target.value = "";
     },
-    [previews, setValue, name, maxFiles]
+    [previews, setValue, name, maxFiles],
   );
 
   const removeImage = useCallback(
@@ -96,10 +121,10 @@ const ImageUploader = ({
       setValue(
         name,
         updatedPreviews.map((p) => p.file),
-        { shouldValidate: true }
+        { shouldValidate: true },
       );
     },
-    [previews, setValue, name]
+    [previews, setValue, name],
   );
 
   const canAddMore = previews.length < maxFiles;

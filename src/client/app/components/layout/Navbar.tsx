@@ -1,26 +1,19 @@
 "use client";
-import React, { useState, useRef } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import UserMenu from "../molecules/UserMenu";
-import {
-  ShoppingCart,
-  Menu,
-  X,
-  CircleUserRound,
-  Search,
-  LogOut,
-} from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-import SearchBar from "../molecules/SearchBar";
-import { useGetCartCountQuery } from "@/app/store/apis/CartApi";
 import useClickOutside from "@/app/hooks/dom/useClickOutside";
 import useEventListener from "@/app/hooks/dom/useEventListener";
 import { useAuth } from "@/app/hooks/useAuth";
-import { useAppDispatch } from "@/app/store/hooks";
 import { useSignOutMutation } from "@/app/store/apis/AuthApi";
+import { useGetCartCountQuery } from "@/app/store/apis/CartApi";
+import { useAppDispatch } from "@/app/store/hooks";
 import { logout } from "@/app/store/slices/AuthSlice";
 import { generateUserAvatar } from "@/app/utils/placeholderImage";
+import { LogOut, Menu, Search, ShoppingCart, X } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import SearchBar from "../molecules/SearchBar";
+import UserMenu from "../molecules/UserMenu";
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -69,7 +62,7 @@ const Navbar = () => {
               href="/"
               className="font-medium text-lg sm:text-xl lg:text-xl text-gray-900 flex-shrink-0"
             >
-              Ecommerce
+              Vaam
             </Link>
 
             {/* Desktop Search Bar */}

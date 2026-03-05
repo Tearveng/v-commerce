@@ -1,29 +1,33 @@
 import { v2 as cloudinary } from "cloudinary";
 
-export const uploadToCloudinary = async (files: any) => {
+export const uploadToCloudinary = async (files: any, folderPath?: string) => {
   try {
     const uploadPromises = files.map(
       (file: any) =>
         new Promise((resolve, reject) => {
+          const uploadOptions: any = {
+            resource_type: "image",
+            fetch_format: "webp",
+            quality: "auto",
+            flags: "progressive",
+          };
+
+          // Add folder if provided
+          if (folderPath) {
+            uploadOptions.folder = folderPath;
+          }
+
           cloudinary.uploader
-            .upload_stream(
-              {
-                resource_type: "image",
-                fetch_format: "webp",
-                quality: "auto",
-                flags: "progressive",
-              },
-              (error, result) => {
-                if (error) return reject(error);
-                if (!result) return reject(new Error("Upload failed"));
-                resolve({
-                  url: result.secure_url,
-                  public_id: result.public_id,
-                });
-              }
-            )
+            .upload_stream(uploadOptions, (error, result) => {
+              if (error) return reject(error);
+              if (!result) return reject(new Error("Upload failed"));
+              resolve({
+                url: result.secure_url,
+                public_id: result.public_id,
+              });
+            })
             .end(file.buffer);
-        })
+        }),
     );
 
     const results = await Promise.allSettled(uploadPromises);

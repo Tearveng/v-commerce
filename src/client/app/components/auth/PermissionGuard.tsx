@@ -1,7 +1,7 @@
 "use client";
-import { ReactNode } from "react";
 import { useAuth } from "@/app/hooks/useAuth";
-import { Shield, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Shield } from "lucide-react";
+import { ReactNode } from "react";
 
 interface PermissionGuardProps {
   children: ReactNode;
@@ -43,8 +43,8 @@ const PermissionGuard: React.FC<PermissionGuardProps> = ({
           <div className="flex items-center justify-center p-6 bg-yellow-50 rounded-lg border border-yellow-200">
             <Shield className="w-5 h-5 text-yellow-500 mr-2" />
             <span className="text-yellow-700 text-sm">
-              Insufficient permissions. Required roles:{" "}
-              {allowedRoles.join(", ")}
+              Insufficient permissions. Required roles: Administrator
+              {/* {allowedRoles.join(", ")} */}
             </span>
           </div>
         )

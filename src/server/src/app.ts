@@ -1,32 +1,30 @@
-import express from "express";
-import dotenv from "dotenv";
-import "./infra/cloudinary/config";
 import bodyParser from "body-parser";
+import compression from "compression";
+import { RedisStore } from "connect-redis";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import helmet from "helmet";
+import dotenv from "dotenv";
+import express from "express";
 import ExpressMongoSanitize from "express-mongo-sanitize";
+import session from "express-session";
+import helmet from "helmet";
 import hpp from "hpp";
 import morgan from "morgan";
-import logger from "./infra/winston/logger";
-import compression from "compression";
 import passport from "passport";
-import session from "express-session";
-import { RedisStore } from "connect-redis";
+import { configureGraphQL } from "./graphql";
 import redisClient from "./infra/cache/redis";
-import configurePassport from "./infra/passport/passport";
+import "./infra/cloudinary/config";
+import logger from "./infra/winston/logger";
+import { configureRoutes } from "./routes";
+import healthRoutes from "./routes/health.routes";
 import { cookieParserOptions } from "./shared/constants";
 import globalError from "./shared/errors/globalError";
 import { logRequest } from "./shared/middlewares/logRequest";
-import { configureRoutes } from "./routes";
-import { configureGraphQL } from "./graphql";
-import webhookRoutes from "./modules/webhook/webhook.routes";
-import healthRoutes from "./routes/health.routes";
 // import { preflightHandler } from "./shared/middlewares/preflightHandler";
-import { Server as HTTPServer } from "http";
 import { SocketManager } from "@/infra/socket/socket";
-import { connectDB } from "./infra/database/database.config";
+import { Server as HTTPServer } from "http";
 import { setupSwagger } from "./docs/swagger";
+import { connectDB } from "./infra/database/database.config";
 
 dotenv.config();
 
@@ -51,11 +49,11 @@ export const createApp = async () => {
   app.use("/", healthRoutes);
 
   // Basic
-  app.use(
-    "/api/v1/webhook",
-    bodyParser.raw({ type: "application/json" }),
-    webhookRoutes
-  );
+  // app.use(
+  //   "/api/v1/webhook",
+  //   bodyParser.raw({ type: "application/json" }),
+  //   webhookRoutes
+  // );
   app.use(express.json());
   app.use(bodyParser.urlencoded({ extended: true }));
   app.use(cookieParser(process.env.COOKIE_SECRET, cookieParserOptions));
@@ -63,7 +61,7 @@ export const createApp = async () => {
   app.set("trust proxy", 1);
   app.use(
     session({
-      store: new RedisStore({ client: redisClient }),
+      store: new RedisStore({ client: redisClient, ttl: 60 * 60 * 24 * 7, }),
       secret: process.env.SESSION_SECRET!,
       resave: false,
       saveUninitialized: true, // Keeps guest sessionId from the first request
@@ -78,7 +76,9 @@ export const createApp = async () => {
   );
   app.use(passport.initialize());
   app.use(passport.session());
-  configurePassport();
+
+  // provider google / twitter / facebook 
+  // configurePassport();
 
   // Preflight handler removed to avoid conflicts
 

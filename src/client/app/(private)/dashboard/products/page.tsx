@@ -1,20 +1,21 @@
 "use client";
+import { PermissionGuard } from "@/app/components/auth";
+import { withAuth } from "@/app/components/HOC/WithAuth";
 import Table from "@/app/components/layout/Table";
+import ConfirmModal from "@/app/components/organisms/ConfirmModal";
+import useToast from "@/app/hooks/ui/useToast";
 import {
   useCreateProductMutation,
   useDeleteProductMutation,
   useGetAllProductsQuery,
   useUpdateProductMutation,
 } from "@/app/store/apis/ProductApi";
-import { useState } from "react";
-import ProductModal from "./ProductModal";
-import { Trash2, Edit, Upload, X } from "lucide-react";
-import ConfirmModal from "@/app/components/organisms/ConfirmModal";
-import useToast from "@/app/hooks/ui/useToast";
-import ProductFileUpload from "./ProductFileUpload";
+import { Edit, Trash2, Upload, X } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { ProductFormData } from "./product.types";
-import { withAuth } from "@/app/components/HOC/WithAuth";
+import ProductFileUpload from "./ProductFileUpload";
+import ProductModal from "./ProductModal";
 
 const ProductsDashboard = () => {
   const { showToast } = useToast();
@@ -29,12 +30,12 @@ const ProductsDashboard = () => {
 
   const { data, isLoading } = useGetAllProductsQuery(
     { select: { variants: true } }, // Ensure variants are included
-    { skip: !shouldFetchProducts }
+    { skip: !shouldFetchProducts },
   );
   const products = data?.products || [];
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductFormData | null>(
-    null
+    null,
   );
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<string | null>(null);
@@ -53,22 +54,23 @@ const ProductsDashboard = () => {
     // Track image indexes for each variant
     let imageIndex = 0;
     data.variants.forEach((variant, index) => {
+      console.log("variant", variant);
       payload.append(`variants[${index}][sku]`, variant.sku || "");
       payload.append(`variants[${index}][price]`, variant.price.toString());
       payload.append(`variants[${index}][stock]`, variant.stock.toString());
       payload.append(
         `variants[${index}][lowStockThreshold]`,
-        variant.lowStockThreshold?.toString() || "10"
+        variant.lowStockThreshold?.toString() || "10",
       );
       payload.append(`variants[${index}][barcode]`, variant.barcode || "");
       payload.append(
         `variants[${index}][warehouseLocation]`,
-        variant.warehouseLocation || ""
+        variant.warehouseLocation || "",
       );
       // Append attributes as JSON
       payload.append(
         `variants[${index}][attributes]`,
-        JSON.stringify(variant.attributes || [])
+        JSON.stringify(variant.attributes || []),
       );
       // Track image indexes for this variant
       if (Array.isArray(variant.images) && variant.images.length > 0) {
@@ -83,7 +85,7 @@ const ProductsDashboard = () => {
           .filter((idx) => idx !== null);
         payload.append(
           `variants[${index}][imageIndexes]`,
-          JSON.stringify(imageIndexes)
+          JSON.stringify(imageIndexes),
         );
       } else {
         payload.append(`variants[${index}][imageIndexes]`, JSON.stringify([]));
@@ -117,7 +119,53 @@ const ProductsDashboard = () => {
     payload.append("isBestSeller", data.isBestSeller.toString());
     payload.append("isFeatured", data.isFeatured.toString());
     payload.append("categoryId", data.categoryId || "");
-    payload.append("variants", JSON.stringify(data.variants));
+    // payload.append("variants", JSON.stringify(data.variants));
+
+    let imageIndex = 0;
+    data.variants.forEach((variant, index) => {
+      console.log("variant", variant);
+      payload.append(`variants[${index}][sku]`, variant.sku || "");
+      payload.append(`variants[${index}][price]`, variant.price.toString());
+      payload.append(`variants[${index}][stock]`, variant.stock.toString());
+      payload.append(
+        `variants[${index}][lowStockThreshold]`,
+        variant.lowStockThreshold?.toString() || "10",
+      );
+      payload.append(`variants[${index}][barcode]`, variant.barcode || "");
+      payload.append(
+        `variants[${index}][warehouseLocation]`,
+        variant.warehouseLocation || "",
+      );
+      // Append attributes as JSON
+      payload.append(
+        `variants[${index}][attributes]`,
+        JSON.stringify(variant.attributes || []),
+      );
+      // Track image indexes for this variant
+      if (Array.isArray(variant.images) && variant.images.length > 0) {
+        const imageIndexes = variant.images
+          .map((file) => {
+            if (file instanceof File) {
+              payload.append(`images`, file);
+              return imageIndex++;
+            }
+            return null;
+          })
+          .filter((idx) => idx !== null);
+        payload.append(
+          `variants[${index}][imageIndexes]`,
+          JSON.stringify(imageIndexes),
+        );
+      } else {
+        payload.append(`variants[${index}][imageIndexes]`, JSON.stringify([]));
+      }
+    });
+
+    // Log the payload for debugging
+    console.log("Updating product with payload:");
+    for (const [key, value] of payload.entries()) {
+      console.log(`${key}:`, value);
+    }
 
     try {
       await updateProduct({
@@ -237,78 +285,82 @@ const ProductsDashboard = () => {
   ];
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-4">
-        <div>
-          <h1 className="text-xl font-semibold">Product List</h1>
-          <p className="text-sm text-gray-500">Manage and view your products</p>
-        </div>
-        <div className="flex space-x-3">
-          <button
-            onClick={() => setIsFileUploadOpen(!isFileUploadOpen)}
-            className="px-4 py-2 bg-[#5d8a02] text-white rounded-md flex items-center"
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            Excel Sheet
-          </button>
-          <button
-            onClick={() => {
-              setEditingProduct(null);
-              setIsModalOpen(true);
-            }}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
-          >
-            Create Product
-          </button>
-        </div>
-      </div>
-
-      {isFileUploadOpen && (
-        <div className="mb-6 bg-white p-5 rounded-lg shadow-sm border border-gray-200">
-          <div className="flex justify-between items-center mb-3">
-            <h2 className="text-lg font-medium">Import Products</h2>
+    <PermissionGuard allowedRoles={["ADMIN", "SUPERADMIN"]}>
+      <div className="p-6">
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <h1 className="text-xl font-semibold">Product List</h1>
+            <p className="text-sm text-gray-500">
+              Manage and view your products
+            </p>
+          </div>
+          <div className="flex space-x-3">
             <button
-              onClick={() => setIsFileUploadOpen(false)}
-              className="text-gray-500 hover:text-gray-700"
+              onClick={() => setIsFileUploadOpen(!isFileUploadOpen)}
+              className="px-4 py-2 bg-[#5d8a02] text-white rounded-md flex items-center"
             >
-              <X size={20} />
+              <Upload className="mr-2 h-4 w-4" />
+              Excel Sheet
+            </button>
+            <button
+              onClick={() => {
+                setEditingProduct(null);
+                setIsModalOpen(true);
+              }}
+              className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+            >
+              Create Product
             </button>
           </div>
-          <ProductFileUpload onUploadSuccess={handleFileUploadSuccess} />
         </div>
-      )}
 
-      <Table
-        data={products}
-        columns={columns}
-        isLoading={isLoading}
-        emptyMessage="No products available"
-        onRefresh={() => console.log("refreshed")}
-        totalPages={data?.totalPages}
-        totalResults={data?.totalResults}
-        resultsPerPage={data?.resultsPerPage}
-        currentPage={data?.currentPage}
-      />
+        {isFileUploadOpen && (
+          <div className="mb-6 bg-white p-5 rounded-lg shadow-sm border border-gray-200">
+            <div className="flex justify-between items-center mb-3">
+              <h2 className="text-lg font-medium">Import Products</h2>
+              <button
+                onClick={() => setIsFileUploadOpen(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <ProductFileUpload onUploadSuccess={handleFileUploadSuccess} />
+          </div>
+        )}
 
-      <ProductModal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setEditingProduct(null);
-        }}
-        onSubmit={editingProduct ? handleUpdateProduct : handleCreateProduct}
-        initialData={editingProduct || undefined}
-        isLoading={editingProduct ? isUpdating : isCreating}
-        error={editingProduct ? updateError : createError}
-      />
+        <Table
+          data={products}
+          columns={columns}
+          isLoading={isLoading}
+          emptyMessage="No products available"
+          onRefresh={() => console.log("refreshed")}
+          totalPages={data?.totalPages}
+          totalResults={data?.totalResults}
+          resultsPerPage={data?.resultsPerPage}
+          currentPage={data?.currentPage}
+        />
 
-      <ConfirmModal
-        isOpen={isConfirmModalOpen}
-        message="Are you sure you want to delete this product? This action cannot be undone."
-        onConfirm={confirmDelete}
-        onCancel={cancelDelete}
-      />
-    </div>
+        <ProductModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingProduct(null);
+          }}
+          onSubmit={editingProduct ? handleUpdateProduct : handleCreateProduct}
+          initialData={editingProduct || undefined}
+          isLoading={editingProduct ? isUpdating : isCreating}
+          error={editingProduct ? updateError : createError}
+        />
+
+        <ConfirmModal
+          isOpen={isConfirmModalOpen}
+          message="Are you sure you want to delete this product? This action cannot be undone."
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
+      </div>
+    </PermissionGuard>
   );
 };
 

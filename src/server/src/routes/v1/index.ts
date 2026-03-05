@@ -30,7 +30,7 @@ export const configureV1Routes = (io: SocketIOServer) => {
   router.use("/reviews", reviewRoutes);
   router.use("/categories", categoryRoutes);
   router.use("/cart", cartRoutes);
-  router.use("/checkout", checkoutRoutes);
+  // router.use("/checkout", checkoutRoutes);
   router.use("/reports", reportRoutes);
   router.use("/analytics", analyticsRoutes);
   router.use("/logs", logRoutes);

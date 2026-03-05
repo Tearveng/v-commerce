@@ -1,9 +1,9 @@
 "use client";
-import { Controller, UseFormReturn } from "react-hook-form";
-import { Tag } from "lucide-react";
-import Dropdown from "@/app/components/molecules/Dropdown";
-import { ProductFormData } from "./product.types";
 import CheckBox from "@/app/components/atoms/CheckBox";
+import Dropdown from "@/app/components/molecules/Dropdown";
+import { Tag } from "lucide-react";
+import { Controller, UseFormReturn } from "react-hook-form";
+import { ProductFormData } from "./product.types";
 import VariantForm from "./VariantForm";
 
 interface ProductFormProps {
@@ -35,7 +35,10 @@ const ProductForm: React.FC<ProductFormProps> = ({
     handleSubmit,
     setValue,
     formState: { errors },
+    watch,
   } = form;
+
+  console.log("form", watch("variants"));
 
   return (
     <form

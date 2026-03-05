@@ -1,17 +1,13 @@
 "use client";
-import { useForm } from "react-hook-form";
 import Input from "@/app/components/atoms/Input";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import PasswordField from "@/app/components/molecules/PasswordField";
-import { z } from "zod";
 import MainLayout from "@/app/components/templates/MainLayout";
 import { useSignupMutation } from "@/app/store/apis/AuthApi";
-import GoogleIcon from "@/app/assets/icons/google.png";
-import FacebookIcon from "@/app/assets/icons/facebook.png";
-import TwitterIcon from "@/app/assets/icons/twitter.png";
-import Image from "next/image";
+import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 interface InputForm {
   name: string;
@@ -51,21 +47,21 @@ const Signup = () => {
   });
 
   const onSubmit = async (formData: InputForm) => {
-    try {
-      await signUp(formData).unwrap();
-      router.push("/");
-    } catch (error) {
-      console.log("error: ", error);
-    }
+    // try {
+    //   await signUp(formData).unwrap();
+    //   router.push("/");
+    // } catch (error) {
+    //   console.log("error: ", error);
+    // }
   };
 
-  const handleOAuthLogin = (provider: string) => {
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/${provider}`;
-  };
+  // const handleOAuthLogin = (provider: string) => {
+  //   window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/${provider}`;
+  // };
 
   return (
     <MainLayout>
-      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div className="min-h-screen flex items-start justify-center p-4 sm:p-6">
         <main className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 sm:p-8">
           <h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 text-center mb-6">
             Sign Up
@@ -127,16 +123,16 @@ const Signup = () => {
             </Link>
           </div>
 
-          <div className="relative my-4">
+          {/* <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-300"></div>
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-2 bg-white text-gray-500">or</span>
             </div>
-          </div>
+          </div> */}
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             {[
               {
                 provider: "google",
@@ -164,7 +160,7 @@ const Signup = () => {
                 {label}
               </button>
             ))}
-          </div>
+          </div> */}
         </main>
       </div>
     </MainLayout>

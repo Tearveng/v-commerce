@@ -1,16 +1,11 @@
 "use client";
-import { useForm } from "react-hook-form";
 import Input from "@/app/components/atoms/Input";
+import MainLayout from "@/app/components/templates/MainLayout";
+import { useSignInMutation } from "@/app/store/apis/AuthApi";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import MainLayout from "@/app/components/templates/MainLayout";
-import { Loader2 } from "lucide-react";
-import { useSignInMutation } from "@/app/store/apis/AuthApi";
-import GoogleIcon from "@/app/assets/icons/google.png";
-import FacebookIcon from "@/app/assets/icons/facebook.png";
-import TwitterIcon from "@/app/assets/icons/twitter.png";
-import Image from "next/image";
-import { AUTH_API_BASE_URL } from "@/app/lib/constants/config";
+import { useForm } from "react-hook-form";
 
 interface InputForm {
   email: string;
@@ -41,14 +36,14 @@ const SignIn = () => {
     }
   };
 
-  const handleOAuthLogin = (provider: string) => {
-    console.log("Using AUTH API URL:", AUTH_API_BASE_URL);
-    window.location.href = `${AUTH_API_BASE_URL}/auth/${provider}`;
-  };
+  // const handleOAuthLogin = (provider: string) => {
+  //   console.log("Using AUTH API URL:", AUTH_API_BASE_URL);
+  //   window.location.href = `${AUTH_API_BASE_URL}/auth/${provider}`;
+  // };
 
   return (
     <MainLayout>
-      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div className="min-h-screen flex items-start justify-center p-4 sm:p-6">
         <main className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 sm:p-8">
           <h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 text-center mb-6">
             Sign In
@@ -116,7 +111,7 @@ const SignIn = () => {
           </div>
 
           {/* Testing Instructions */}
-          <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          {/* <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <h3 className="text-sm font-semibold text-blue-800 mb-2">
               🧪 Testing Accounts
             </h3>
@@ -136,18 +131,18 @@ const SignIn = () => {
               These accounts have different permissions for testing various
               features.
             </p>
-          </div>
+          </div> */}
 
-          <div className="relative my-4">
+          {/* <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-300"></div>
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-2 bg-white text-gray-500">or</span>
             </div>
-          </div>
+          </div> */}
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             {[
               {
                 provider: "google",
@@ -175,7 +170,7 @@ const SignIn = () => {
                 {label}
               </button>
             ))}
-          </div>
+          </div> */}
         </main>
       </div>
     </MainLayout>

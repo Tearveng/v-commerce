@@ -10,7 +10,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma": "prisma",
-    "seed": "ts-node seeds/seed.ts"
+    "db:migrate": "npx prisma migrate dev",
+    "db:seed": "ts-node seeds/seed.ts"
   },
   "keywords": [],
   "author": "",
